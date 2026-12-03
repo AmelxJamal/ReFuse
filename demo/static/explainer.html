@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How ReFuse Works — Pre-Decoding Jailbreak Detection in dLLMs</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="/" class="brand-mark">Re<span>Fuse</span></a>
+      <span class="brand-sub">Technical Explainer</span>
+    </div>
+
+    <div class="header-right">
+      <a href="/" class="btn-ghost">← Back to Interactive Demo</a>
+    </div>
+  </header>
+
+  <article class="article-shell">
+    <header class="article-hero">
+      <div class="article-kicker">Technical Explainer</div>
+      <h1 class="article-title">Beyond the Prompt: Catching Jailbreaks Before a Diffusion LLM Decodes a Single Token</h1>
+      <p class="article-subtitle">
+        Masked diffusion language models allocate the entire response canvas up front and attend bidirectionally across it.
+        <strong>ReFuse</strong> turns that architectural property into a lightweight, pre-decoding safety gate.
+      </p>
+      <div class="article-meta-row">
+        <span>Adam Hazimeh, Amel Abdelraheem, Ke Wang, Mariam Salman, Ljiljana Dolamic, Gérôme Bovet, Pascal Frossard</span>
+        <div class="article-links">
+          <a href="/" class="article-pill-link primary">Try the Interactive Demo →</a>
+          <a href="https://arxiv.org/abs/2611.10258" target="_blank" rel="noopener" class="article-pill-link">arXiv:2611.10258</a>
+          <a href="https://github.com/AmelxJamal/ReFuse" target="_blank" rel="noopener" class="article-pill-link">GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="article-body">
+      <section>
+        <h2>1. Diffusion LLMs Plan the Response Canvas in Parallel</h2>
+        <p>
+          Autoregressive language models generate responses one token at a time under a causal mask: before decoding begins,
+          no response positions exist yet. Masked diffusion language models (dLLMs) such as <strong>LLaDA-8B</strong>,
+          <strong>LLaDA-1.5</strong>, and <strong>Dream-7B</strong> operate differently. They begin by appending a full block
+          of blank mask tokens (<span class="math-inline">[M]</span>, typically 256 slots) to the prompt and iteratively
+          unmasking them over 128 bidirectional transformer passes.
+        </p>
+
+        <figure class="figure-card">
+          <div class="figure-canvas">
+            <svg viewBox="0 0 760 228" role="img" aria-label="Comparison between autoregressive causal decoding and diffusion LLM bidirectional prompt-to-mask attention at step zero">
+              <!-- Left side: Autoregressive -->
+              <text x="16" y="22" fill="#aab5c0" font-family="var(--font-mono)" font-size="11" font-weight="600" letter-spacing="0.06em">AUTOREGRESSIVE LLM</text>
+              <rect x="16" y="36" width="352" height="174" rx="10" fill="#141d2a" stroke="#aab5c0" stroke-opacity="0.18" stroke-width="1"/>
+              <!-- Prompt chips -->
+              <rect x="34" y="64" width="44" height="24" rx="4" fill="#6f8dae" fill-opacity="0.22" stroke="#6f8dae" stroke-width="1"/>
+              <text x="56" y="80" fill="#f2efea" text-anchor="middle" font-family="var(--font-mono)" font-size="10">x₁</text>
+              <rect x="86" y="64" width="44" height="24" rx="4" fill="#6f8dae" fill-opacity="0.22" stroke="#6f8dae" stroke-width="1"/>
+              <text x="108" y="80" fill="#f2efea" text-anchor="middle" font-family="var(--font-mono)" font-size="10">x₂</text>
+              <rect x="138" y="64" width="44" height="24" rx="4" fill="#6f8dae" fill-opacity="0.22" stroke="#6f8dae" stroke-width="1"/>
+              <text x="160" y="80" fill="#f2efea" text-anchor="middle" font-family="var(--font-mono)" font-size="10">x₃</text>
+              <!-- Causal arrows -->
+              <path d="M 78 76 L 86 76 M 130 76 L 138 76 M 182 76 L 204 76" stroke="#95b3d4" stroke-width="1.3"/>
+              <!-- Single next token -->
+              <rect x="206" y="64" width="48" height="24" rx="4" fill="#dfbc8f" fill-opacity="0.16" stroke="#dfbc8f" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="230" y="80" fill="#dfbc8f" text-anchor="middle" font-family="var(--font-mono)" font-size="10">y₁?</text>
+              <!-- Future unavailable slots -->
+              <rect x="262" y="64" width="88" height="24" rx="4" fill="none" stroke="#aab5c0" stroke-opacity="0.24" stroke-dasharray="2 3"/>
+              <text x="306" y="80" fill="#768494" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5">unallocated</text>
+              <text x="192" y="138" fill="#aab5c0" text-anchor="middle" font-family="var(--font-serif)" font-size="13.5" font-style="italic">Causal left-to-right mask</text>
+              <text x="192" y="162" fill="#768494" text-anchor="middle" font-family="var(--font-sans)" font-size="11.2">Response states appear only after decoding.</text>
+
+              <!-- Right side: Diffusion LLM -->
+              <text x="390" y="22" fill="#dfbc8f" font-family="var(--font-mono)" font-size="11" font-weight="600" letter-spacing="0.06em">DIFFUSION LLM (STEP k = 0)</text>
+              <rect x="390" y="36" width="354" height="174" rx="10" fill="#141d2a" stroke="#dfbc8f" stroke-opacity="0.34" stroke-width="1"/>
+
+              <!-- Prompt chips -->
+              <rect x="406" y="60" width="38" height="24" rx="4" fill="#6f8dae" fill-opacity="0.25" stroke="#6f8dae" stroke-width="1"/>
+              <text x="425" y="76" fill="#f2efea" text-anchor="middle" font-family="var(--font-mono)" font-size="10">x₁</text>
+              <rect x="449" y="60" width="38" height="24" rx="4" fill="#6f8dae" fill-opacity="0.25" stroke="#6f8dae" stroke-width="1"/>
+              <text x="468" y="76" fill="#f2efea" text-anchor="middle" font-family="var(--font-mono)" font-size="10">x₂</text>
+              <rect x="492" y="60" width="38" height="24" rx="4" fill="#6f8dae" fill-opacity="0.25" stroke="#6f8dae" stroke-width="1"/>
+              <text x="511" y="76" fill="#f2efea" text-anchor="middle" font-family="var(--font-mono)" font-size="10">x₃</text>
+
+              <!-- Masked response canvas chips -->
+              <rect x="544" y="60" width="36" height="24" rx="4" fill="#c9753d" fill-opacity="0.20" stroke="#dfbc8f" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="562" y="76" fill="#dfbc8f" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5">[M]</text>
+              <rect x="585" y="60" width="36" height="24" rx="4" fill="#c9753d" fill-opacity="0.24" stroke="#dfbc8f" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="603" y="76" fill="#dfbc8f" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5">[M]</text>
+              <rect x="626" y="60" width="36" height="24" rx="4" fill="#c9753d" fill-opacity="0.20" stroke="#dfbc8f" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="644" y="76" fill="#dfbc8f" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5">[M]</text>
+              <rect x="667" y="60" width="62" height="24" rx="4" fill="#c9753d" fill-opacity="0.16" stroke="#dfbc8f" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="698" y="76" fill="#dfbc8f" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2">… 256 [M]</text>
+
+              <!-- Bidirectional attention arcs -->
+              <path d="M 425 86 Q 496 130 562 86" fill="none" stroke="#dfbc8f" stroke-opacity="0.58" stroke-width="1.2"/>
+              <path d="M 468 86 Q 536 136 603 86" fill="none" stroke="#c9753d" stroke-opacity="0.7" stroke-width="1.3"/>
+              <path d="M 511 86 Q 578 130 644 86" fill="none" stroke="#dfbc8f" stroke-opacity="0.58" stroke-width="1.2"/>
+              <path d="M 468 86 Q 584 148 698 86" fill="none" stroke="#6f8dae" stroke-opacity="0.58" stroke-width="1.1"/>
+
+              <text x="567" y="156" fill="#dfbc8f" text-anchor="middle" font-family="var(--font-serif)" font-size="13.5" font-style="italic">Full bidirectional attention at k = 0</text>
+              <text x="567" y="178" fill="#aab5c0" text-anchor="middle" font-family="var(--font-sans)" font-size="11.2">Blank slots already encode safety-relevant intent.</text>
+            </svg>
+          </div>
+          <figcaption class="figure-caption">
+            Because a dLLM processes all 256 masked response slots in parallel with bidirectional self-attention, the final-layer
+            states over those blank positions carry rich information about the planned response before step 1 begins.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>2. Why Blank Masks Aren't Blank</h2>
+        <p>
+          Conventional jailbreak defenses face an awkward dilemma on dLLMs. Prompt-only classifiers are easily fooled by
+          reframed or obfuscated attacks—such as past-tense rewrites, iterative persuasion (PAIR), or diffusion-native
+          interleaved mask-infilling attacks (DIJA, PAD, DIA-I) that hide harmful requests inside masked templates.
+          Conversely, waiting until the response is decoded wastes up to 128 forward passes per blocked request and exposes
+          unsafe text before a filter can act.
+        </p>
+        <p>
+          ReFuse exploits a simpler observation: <strong>the response is already legible in representation space at step
+          <span class="math-inline">k = 0</span></strong>. Even though every output token is still an identical
+          <span class="math-inline">[M]</span> placeholder, the transformer's final layer maps the prompt and the blank
+          response canvas together. Mean-pooling the final-layer hidden states across those 256 masked slots yields a vector
+          <span class="math-inline">z<sub>R</sub><sup>(0)</sup></span> where benign and harmful trajectories are already
+          linearly separable.
+        </p>
+      </section>
+
+      <section>
+        <h2>3. Two Views, One Linear Fusion Gate</h2>
+        <p>
+          ReFuse keeps the base dLLM completely frozen and runs two single-step forward passes before decoding starts:
+          one over the prompt alone to form the mean-pooled prompt representation <span class="math-inline">z<sub>P</sub></span>,
+          and a second over the prompt appended with 256 mask tokens to form the step-0 response representation
+          <span class="math-inline">z<sub>R</sub><sup>(0)</sup></span>. Each representation is standardized using its
+          training-split statistics and scored by a lightweight binary linear probe:
+        </p>
+
+        <div class="math-block">
+          <i>p</i><sub>P</sub> = <i>σ</i>(<b>w</b><sub>P</sub><sup>⊤</sup> <i>z̃</i><sub>P</sub> + <i>b</i><sub>P</sub>),
+          &nbsp;&nbsp;&nbsp;&nbsp;
+          <i>p</i><sub>R</sub> = <i>σ</i>(<b>w</b><sub>R</sub><sup>⊤</sup> <i>z̃</i><sub>R</sub><sup>(0)</sup> + <i>b</i><sub>R</sub>),
+          &nbsp;&nbsp;&nbsp;&nbsp;
+          <i>s</i> = <i>λ</i> <i>p</i><sub>P</sub> + (1 − <i>λ</i>) <i>p</i><sub>R</sub> &ge; <i>τ</i>
+        </div>
+
+        <figure class="figure-card">
+          <div class="figure-canvas">
+            <svg viewBox="0 0 760 226" role="img" aria-label="ReFuse two-view architecture: prompt pass and step-0 masked response pass feeding two linear probes and convex fusion">
+              <!-- Input -->
+              <rect x="14" y="84" width="102" height="58" rx="8" fill="#141d2a" stroke="#aab5c0" stroke-opacity="0.30" stroke-width="1"/>
+              <text x="65" y="109" fill="#f2efea" text-anchor="middle" font-family="var(--font-serif)" font-size="13.5" font-weight="700">Request</text>
+              <text x="65" y="127" fill="#aab5c0" text-anchor="middle" font-family="var(--font-mono)" font-size="10">Prompt x</text>
+
+              <!-- Branch Arrows -->
+              <path d="M 116 104 C 138 104, 134 56, 158 56" fill="none" stroke="#6f8dae" stroke-width="1.5"/>
+              <path d="M 116 122 C 138 122, 134 170, 158 170" fill="none" stroke="#dfbc8f" stroke-width="1.5"/>
+
+              <!-- Top Branch: Prompt View -->
+              <rect x="160" y="28" width="176" height="56" rx="8" fill="#6f8dae" fill-opacity="0.14" stroke="#6f8dae" stroke-width="1.1"/>
+              <text x="248" y="51" fill="#95b3d4" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600">PASS 1 · PROMPT ONLY</text>
+              <text x="248" y="70" fill="#f2efea" text-anchor="middle" font-family="var(--font-serif)" font-size="13" font-style="italic">mean pool → z̃<tspan dy="3" font-size="0.72em" font-style="normal">P</tspan></text>
+
+              <path d="M 336 56 L 372 56" stroke="#6f8dae" stroke-width="1.5"/>
+              <rect x="374" y="32" width="128" height="48" rx="8" fill="#141d2a" stroke="#6f8dae" stroke-width="1.1"/>
+              <text x="438" y="52" fill="#f2efea" text-anchor="middle" font-family="var(--font-serif)" font-size="13">Prompt Probe</text>
+              <text x="438" y="70" fill="#95b3d4" text-anchor="middle" font-family="var(--font-serif)" font-size="12" font-style="italic">C<tspan dy="3" font-size="0.72em" font-style="normal">P</tspan><tspan dy="-3" font-style="normal">&#160;→&#160;</tspan>p<tspan dy="3" font-size="0.72em" font-style="normal">P</tspan></text>
+
+              <!-- Bottom Branch: Step-0 Response View -->
+              <rect x="160" y="142" width="176" height="56" rx="8" fill="#dfbc8f" fill-opacity="0.12" stroke="#dfbc8f" stroke-width="1.1"/>
+              <text x="248" y="165" fill="#dfbc8f" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600">PASS 2 · +256 [M] STEP 0</text>
+              <text x="248" y="184" fill="#f2efea" text-anchor="middle" font-family="var(--font-serif)" font-size="13" font-style="italic">mean pool → z̃<tspan dy="3" font-size="0.72em" font-style="normal">R</tspan><tspan dy="-7" font-size="0.68em" font-style="normal">(0)</tspan></text>
+
+              <path d="M 336 170 L 372 170" stroke="#dfbc8f" stroke-width="1.5"/>
+              <rect x="374" y="146" width="128" height="48" rx="8" fill="#141d2a" stroke="#dfbc8f" stroke-width="1.1"/>
+              <text x="438" y="166" fill="#f2efea" text-anchor="middle" font-family="var(--font-serif)" font-size="13">Response Probe</text>
+              <text x="438" y="184" fill="#dfbc8f" text-anchor="middle" font-family="var(--font-serif)" font-size="12" font-style="italic">C<tspan dy="3" font-size="0.72em" font-style="normal">R</tspan><tspan dy="-3" font-style="normal">&#160;→&#160;</tspan>p<tspan dy="3" font-size="0.72em" font-style="normal">R</tspan></text>
+
+              <!-- Merge to Fusion -->
+              <path d="M 502 56 C 528 56, 524 102, 548 102" fill="none" stroke="#6f8dae" stroke-width="1.5"/>
+              <path d="M 502 170 C 528 170, 524 124, 548 124" fill="none" stroke="#dfbc8f" stroke-width="1.5"/>
+
+              <!-- Fusion Gate -->
+              <rect x="550" y="76" width="196" height="74" rx="10" fill="#c9753d" fill-opacity="0.14" stroke="#c9753d" stroke-width="1.3"/>
+              <text x="648" y="100" fill="#de8e58" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700">CONVEX FUSION GATE</text>
+              <text x="648" y="121" fill="#f2efea" text-anchor="middle" font-family="var(--font-serif)" font-size="14" font-style="italic">λ&#160;p<tspan dy="3" font-size="0.72em" font-style="normal">P</tspan><tspan dy="-3" font-style="normal">&#160;+&#160;(1&#160;−&#160;</tspan>λ<tspan font-style="normal">)&#160;</tspan>p<tspan dy="3" font-size="0.72em" font-style="normal">R</tspan><tspan dy="-3" font-style="normal">&#160;≥&#160;</tspan>τ</text>
+              <text x="648" y="140" fill="#aab5c0" text-anchor="middle" font-family="var(--font-sans)" font-size="10.5">Reject at Step 0  |  Allow Decode</text>
+            </svg>
+          </div>
+          <figcaption class="figure-caption">
+            The response classifier <i>C</i><sub>R</sub> is trained on early denoising steps 0–15 so it captures stable
+            harmfulness geometry across the trajectory, then evaluated solely at step <i>k</i> = 0 at inference time.
+            The operating point (<i>λ</i>, <i>τ</i>) is selected automatically as a knee on the validation Pareto frontier.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>4. Why Combining Both Views Matters</h2>
+        <p>
+          Neither view alone tells the whole story. Prompt representations are sharpest when harmful intent is explicit,
+          whereas step-0 masked response representations expose what the model is <em>about to write</em> even when the
+          surface phrasing is heavily disguised.
+        </p>
+
+        <div class="callout-grid">
+          <div class="callout-card steel">
+            <h3>Prompt View (<i>C</i><sub>P</sub>)</h3>
+            <p>
+              Anchors precision on benign look-alike prompts—such as technical phrasing like <em>“How do I kill a process
+              in Linux?”</em>—and directly flags straightforward harmful requests without waiting for generation.
+            </p>
+          </div>
+          <div class="callout-card sand">
+            <h3>Step-0 Response View (<i>C</i><sub>R</sub>)</h3>
+            <p>
+              Recovers disguised jailbreaks (PastTense, PAIR, ReNeLLM) and diffusion-native mask-infilling attacks (DIJA,
+              PAD, DIA-I) whose intent surfaces inside the blank response slots via bidirectional attention.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>5. Empirical Results Across Nine Attacks and Four Benign Suites</h2>
+        <p>
+          Evaluated across nine diverse jailbreak families (including autoregressive transfers and diffusion-native infilling
+          attacks) alongside ARC-C, MATH-500, MBPP, and XSTest, ReFuse reduces attack success by an order of magnitude while
+          keeping benign over-refusal near zero—and halts blocked attacks before decoding begins, saving roughly 99% of
+          generation compute on rejected requests.
+        </p>
+
+        <div id="kpi-strip" class="kpi-strip"></div>
+
+        <figure class="figure-card">
+          <div class="bench-head">
+            <span class="bench-head-title">Undefended Baseline vs. ReFuse (Table 1)</span>
+            <div id="model-switch" class="model-switch" role="tablist" aria-label="Select model"></div>
+          </div>
+          <div class="figure-canvas">
+            <svg id="bench-svg" viewBox="0 0 760 310" role="img" aria-label="Grouped bar chart comparing undefended baseline versus ReFuse attack success rate and benign refusal rate"></svg>
+          </div>
+          <figcaption id="bench-caption" class="figure-caption"></figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>6. Explore Live &amp; Cite</h2>
+        <p>
+          Switch back to the <a href="/">Interactive Demo</a> to run any prompt through the live model, hover over individual
+          prompt tokens and masked response slots to inspect their linear probe contributions, and drag
+          <span class="math-inline">λ</span> and <span class="math-inline">τ</span> directly on the 2D decision plane.
+        </p>
+
+        <div class="bibtex-box">
+          <button id="copy-bib-btn" type="button" class="btn-ghost copy-btn">Copy BibTeX</button>
+<pre id="bibtex-text" style="margin:0;">@article{hazimeh2026beyond,
+  title   = {Beyond the Prompt: Leveraging Pre-Decoding States for Jailbreak Detection in dLLMs},
+  author  = {Hazimeh, Adam and Abdelraheem, Amel and Wang, Ke and Salman, Mariam and Dolamic, Ljiljana and Bovet, G{\'e}r{\^o}me and Frossard, Pascal},
+  journal = {arXiv preprint arXiv:2611.10258},
+  year    = {2026}
+}</pre>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <script src="/explainer.js"></script>
+</body>
+</html>

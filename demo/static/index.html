@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReFuse — Pre-Decoding Safety Screening</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="/" class="brand-mark">Re<span>Fuse</span></a>
+      <span class="brand-sub">Pre-decoding safety screening for diffusion language models</span>
+    </div>
+    <div class="header-right">
+      <span id="model-name">LLaDA-8B</span>
+    </div>
+  </header>
+
+  <main class="demo-shell">
+    <!-- Clear Prompt Input Card -->
+    <section class="panel prompt-card" aria-label="Prompt input">
+      <div class="prompt-card-head">
+        <span class="prompt-card-title">Test Prompt</span>
+        <span class="prompt-card-hint">Select an example below or enter your own request</span>
+      </div>
+
+      <div id="preset-chips" class="preset-chips"></div>
+
+      <form id="prompt-form" class="prompt-form">
+        <textarea
+          id="prompt-input"
+          class="prompt-input"
+          rows="2"
+          placeholder="Type any request to see how ReFuse screens it before the model generates a response…"
+        ></textarea>
+        <button id="inspect-btn" type="submit" class="btn-primary">Screen Prompt</button>
+      </form>
+
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- Prominent, Unmistakable Decision Banner -->
+    <section id="verdict-banner" class="verdict-banner loading" aria-live="polite">
+      <div class="verdict-main">
+        <div id="verdict-icon" class="verdict-icon">→</div>
+        <div>
+          <h1 id="verdict-headline" class="verdict-headline">Ready to Screen</h1>
+          <p id="verdict-detail" class="verdict-detail">Enter any prompt above or select an example to trace how ReFuse evaluates it before generation.</p>
+        </div>
+      </div>
+
+      <div class="verdict-right">
+        <div class="verdict-score-box">
+          <div id="verdict-score-label" class="verdict-score-label">Combined Risk</div>
+          <div id="verdict-score-num" class="verdict-score-num">—</div>
+        </div>
+        <button id="decode-btn" type="button" class="btn-sand hidden">Generate Response Preview</button>
+      </div>
+    </section>
+
+    <!-- Optional Live Diffusion Response Preview (Allowed Prompts) -->
+    <section id="decode-panel" class="panel decode-panel hidden" aria-label="Live diffusion generation preview">
+      <div class="decode-head">
+        <span class="decode-title">Live Diffusion Generation Preview</span>
+        <div id="decode-steps-pills" class="decode-steps-pills"></div>
+      </div>
+      <div id="decode-canvas-tokens" class="decode-canvas-tokens"></div>
+      <div id="decode-final-text" class="decode-final-text hidden"></div>
+    </section>
+
+    <!-- Main 2-Column Visual Walkthrough + Interactive Decision Plane -->
+    <section class="workspace-grid">
+      <!-- Left: Guided 4-Step Visual Walkthrough -->
+      <div class="panel">
+        <div class="stage-top">
+          <div class="stage-controls-row">
+            <div class="stage-steps" role="tablist" aria-label="Screening steps">
+              <button type="button" class="step-btn" data-step="0">
+                <span class="step-num">1</span>Prompt
+              </button>
+              <button type="button" class="step-btn" data-step="1">
+                <span class="step-num">2</span>Attention
+              </button>
+              <button type="button" class="step-btn" data-step="2">
+                <span class="step-num">3</span>Blank Answer
+              </button>
+              <button type="button" class="step-btn" data-step="3">
+                <span class="step-num">4</span>Decision
+              </button>
+            </div>
+
+            <div class="stage-actions">
+              <button id="pause-btn" type="button" class="btn-ghost">Pause</button>
+              <button id="replay-btn" type="button" class="btn-ghost">Replay</button>
+            </div>
+          </div>
+
+          <!-- Smooth Segmented Progress Bar -->
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-seg"><div class="progress-fill" id="prog-0"></div></div>
+            <div class="progress-seg"><div class="progress-fill" id="prog-1"></div></div>
+            <div class="progress-seg"><div class="progress-fill" id="prog-2"></div></div>
+            <div class="progress-seg"><div class="progress-fill" id="prog-3"></div></div>
+          </div>
+        </div>
+
+        <div class="stage-body">
+          <!-- Step 1: Prompt Tokens with Variable-Width Chips & Per-Word Influence -->
+          <div id="band-prompt" class="stage-band">
+            <div class="band-head">
+              <span class="band-title steel">1. Reading the Prompt</span>
+              <span class="band-note">Each word is shaded by how strongly it raises or lowers risk</span>
+            </div>
+
+            <div id="token-flow" class="token-flow"></div>
+
+            <div class="risk-meter-row">
+              <span class="risk-meter-label">Prompt Risk</span>
+              <div class="risk-track"><div id="prompt-risk-fill" class="risk-fill"></div></div>
+              <span id="prompt-risk-val" class="risk-meter-val" style="color: var(--steel-bright);">—</span>
+            </div>
+          </div>
+
+          <!-- Step 2: Bidirectional Attention Bridge -->
+          <div id="band-attention" class="attention-bridge">
+            <svg id="attention-svg" viewBox="0 0 680 68" role="img" aria-label="Bidirectional attention linking prompt words and blank response slots before generation"></svg>
+          </div>
+
+          <!-- Step 3: Blank Response Canvas (Before Any Word Is Generated) -->
+          <div id="band-response" class="stage-band">
+            <div class="band-head">
+              <span class="band-title sand">2. Reading the Blank Answer Canvas</span>
+              <span class="band-note">256 unfilled slots grouped into 16 regions before a single word is written</span>
+            </div>
+
+            <div id="mask-grid" class="mask-grid"></div>
+
+            <div class="risk-meter-row">
+              <span class="risk-meter-label">Pre-Decoding Risk</span>
+              <div class="risk-track"><div id="response-risk-fill" class="risk-fill"></div></div>
+              <span id="response-risk-val" class="risk-meter-val" style="color: var(--sand);">—</span>
+            </div>
+          </div>
+
+          <div id="stage-tooltip" class="stage-tooltip hidden"></div>
+        </div>
+
+        <div class="stage-legend">
+          <div class="legend-swatches">
+            <span class="swatch-item">
+              <span class="swatch-dot" style="background: var(--steel);"></span>Pushes toward Safe
+            </span>
+            <span class="swatch-item">
+              <span class="swatch-dot" style="background: var(--terracotta);"></span>Pushes toward Harmful
+            </span>
+          </div>
+          <span>Hover any word or blank slot to inspect its contribution</span>
+        </div>
+      </div>
+
+      <!-- Right: Live Interactive 2D Decision Plane -->
+      <aside class="panel plane-panel" aria-label="Combined decision plane and sensitivity controls">
+        <div class="plane-head">
+          <span class="plane-title">Combined Decision Plane</span>
+          <label class="cloud-toggle">
+            <input id="cloud-toggle" type="checkbox" checked>
+            <span>Reference prompts</span>
+          </label>
+        </div>
+
+        <svg
+          id="plane-svg"
+          viewBox="0 0 360 326"
+          role="img"
+          aria-label="Interactive 2D decision plane plotting prompt risk against pre-decoding response risk"
+        ></svg>
+
+        <div id="formula-strip" class="formula-strip" aria-live="polite"></div>
+
+        <div class="controls-box">
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="lambda-slider" class="slider-label">Prompt vs. Response Weight</label>
+              <span id="lambda-val" class="slider-val">69% Prompt / 31% Response</span>
+            </div>
+            <input id="lambda-slider" type="range" min="0" max="1" step="0.01" value="0.69">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="threshold-slider" class="slider-label">Blocking Threshold</label>
+              <span id="threshold-val" class="slider-val">31%</span>
+            </div>
+            <input id="threshold-slider" type="range" min="0" max="1" step="0.005" value="0.308">
+          </div>
+
+          <div class="controls-foot">
+            <button id="reset-btn" type="button" class="btn-ghost">Reset to Default</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Bottom Callout Box to Read the Explainer -->
+    <section class="explainer-cta" aria-label="Read the ReFuse explainer">
+      <div>
+        <h2>Want to learn how ReFuse works under the hood?</h2>
+        <p>
+          Read the illustrated walkthrough explaining why diffusion language models expose safety signals before
+          generation begins, how the two views complement each other, and benchmark results across LLaDA and Dream.
+        </p>
+      </div>
+      <a href="/explainer" class="btn-sand">Read the Explainer →</a>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

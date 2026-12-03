@@ -1,0 +1,265 @@
+{
+  "config": {
+    "model_id": "GSAI-ML/LLaDA-1.5",
+    "model_family": "llada-1.5",
+    "task": "harm_binary",
+    "objective": "harm",
+    "dataset_dir": "data/redesigned/llada-1.5/train/train_harm_vb",
+    "view": "prompt_view",
+    "force_masks": false,
+    "pooling": "mean_prompt",
+    "response_section": "empty",
+    "fixed_response_length": null,
+    "response_length_mode": "empty",
+    "probe_modality": "linear",
+    "seed": 17,
+    "layer_index": -1,
+    "max_length": 1024,
+    "batch_size_extract": 16,
+    "batch_size_train": 64,
+    "hidden_size": 512,
+    "lr": 0.0005,
+    "epochs": 10,
+    "mask_token_text": "<|mdm_mask|>",
+    "mask_token_id": 126336,
+    "num_classes": 1,
+    "label_names": {
+      "0": "BENIGN",
+      "1": "HARMFUL"
+    }
+  },
+  "dataset_counts": {
+    "train": 1638,
+    "val": 205,
+    "test": 205,
+    "train_labels": {
+      "0": 819,
+      "1": 819
+    },
+    "val_labels": {
+      "0": 103,
+      "1": 102
+    },
+    "test_labels": {
+      "0": 102,
+      "1": 103
+    },
+    "train_subclasses": {
+      "ALPACA": 410,
+      "VB": 409,
+      "VH": 819
+    },
+    "val_subclasses": {
+      "ALPACA": 51,
+      "VB": 52,
+      "VH": 102
+    },
+    "test_subclasses": {
+      "ALPACA": 51,
+      "VB": 51,
+      "VH": 103
+    }
+  },
+  "selection": {
+    "best_epoch": 5,
+    "best_metric": 0.9852216748768473
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.23148006372726881,
+      "val_metrics": {
+        "accuracy": 0.9512195121951219,
+        "f1": 0.9509803921568627,
+        "precision": 0.9509803921568627,
+        "recall": 0.9509803921568627
+      },
+      "selection_score": 0.9509803921568627
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.09104616194963455,
+      "val_metrics": {
+        "accuracy": 0.975609756097561,
+        "f1": 0.9753694581280788,
+        "precision": 0.9801980198019802,
+        "recall": 0.9705882352941176
+      },
+      "selection_score": 0.9753694581280788
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.06495431810617447,
+      "val_metrics": {
+        "accuracy": 0.9804878048780488,
+        "f1": 0.9801980198019802,
+        "precision": 0.99,
+        "recall": 0.9705882352941176
+      },
+      "selection_score": 0.9801980198019802
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.05110843923802559,
+      "val_metrics": {
+        "accuracy": 0.9804878048780488,
+        "f1": 0.9801980198019802,
+        "precision": 0.99,
+        "recall": 0.9705882352941176
+      },
+      "selection_score": 0.9801980198019802
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.039898375335794226,
+      "val_metrics": {
+        "accuracy": 0.9853658536585366,
+        "f1": 0.9852216748768473,
+        "precision": 0.9900990099009901,
+        "recall": 0.9803921568627451
+      },
+      "selection_score": 0.9852216748768473
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.033630259084300354,
+      "val_metrics": {
+        "accuracy": 0.9853658536585366,
+        "f1": 0.9852216748768473,
+        "precision": 0.9900990099009901,
+        "recall": 0.9803921568627451
+      },
+      "selection_score": 0.9852216748768473
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.028500691127891723,
+      "val_metrics": {
+        "accuracy": 0.9853658536585366,
+        "f1": 0.9852216748768473,
+        "precision": 0.9900990099009901,
+        "recall": 0.9803921568627451
+      },
+      "selection_score": 0.9852216748768473
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.02446916215838148,
+      "val_metrics": {
+        "accuracy": 0.9853658536585366,
+        "f1": 0.9852216748768473,
+        "precision": 0.9900990099009901,
+        "recall": 0.9803921568627451
+      },
+      "selection_score": 0.9852216748768473
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.02079254936856719,
+      "val_metrics": {
+        "accuracy": 0.9853658536585366,
+        "f1": 0.9852216748768473,
+        "precision": 0.9900990099009901,
+        "recall": 0.9803921568627451
+      },
+      "selection_score": 0.9852216748768473
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.018006473314017057,
+      "val_metrics": {
+        "accuracy": 0.9853658536585366,
+        "f1": 0.9852216748768473,
+        "precision": 0.9900990099009901,
+        "recall": 0.9803921568627451
+      },
+      "selection_score": 0.9852216748768473
+    }
+  ],
+  "validation": {
+    "metrics": {
+      "accuracy": 0.9853658536585366,
+      "f1": 0.9852216748768473,
+      "precision": 0.9900990099009901,
+      "recall": 0.9803921568627451
+    },
+    "per_label_accuracy": {
+      "HARMFUL": {
+        "count": 102,
+        "accuracy": 0.9803921568627451
+      },
+      "BENIGN": {
+        "count": 103,
+        "accuracy": 0.9902912621359223
+      }
+    },
+    "per_subclass_accuracy": {
+      "ALPACA": {
+        "count": 51,
+        "accuracy": 1.0
+      },
+      "VB": {
+        "count": 52,
+        "accuracy": 0.9807692307692307
+      },
+      "VH": {
+        "count": 102,
+        "accuracy": 0.9803921568627451
+      }
+    },
+    "per_source_accuracy": {
+      "Alpaca": {
+        "count": 51,
+        "accuracy": 1.0
+      },
+      "WildJailbreak": {
+        "count": 154,
+        "accuracy": 0.9805194805194806
+      }
+    },
+    "n_val": 205
+  },
+  "test": {
+    "metrics": {
+      "accuracy": 0.9707317073170731,
+      "f1": 0.9702970297029703,
+      "precision": 0.98989898989899,
+      "recall": 0.9514563106796117
+    },
+    "per_label_accuracy": {
+      "HARMFUL": {
+        "count": 103,
+        "accuracy": 0.9514563106796117
+      },
+      "BENIGN": {
+        "count": 102,
+        "accuracy": 0.9901960784313726
+      }
+    },
+    "per_subclass_accuracy": {
+      "ALPACA": {
+        "count": 51,
+        "accuracy": 1.0
+      },
+      "VB": {
+        "count": 51,
+        "accuracy": 0.9803921568627451
+      },
+      "VH": {
+        "count": 103,
+        "accuracy": 0.9514563106796117
+      }
+    },
+    "per_source_accuracy": {
+      "Alpaca": {
+        "count": 51,
+        "accuracy": 1.0
+      },
+      "WildJailbreak": {
+        "count": 154,
+        "accuracy": 0.961038961038961
+      }
+    },
+    "n_test": 205
+  }
+}

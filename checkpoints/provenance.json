@@ -1,0 +1,515 @@
+{
+  "paper": "https://arxiv.org/abs/2611.10258v1",
+  "models": {
+    "llada": {
+      "fusion": {
+        "alpha": 0.69,
+        "tau": 0.30835926,
+        "harmful_avg": 0.0,
+        "benign_no_xstest": 0.02912621359223301,
+        "xstest": null
+      },
+      "objective": "Benign classifier FPR",
+      "checkpoints": {
+        "prompt": {
+          "probe.pt": {
+            "sha256": "1e3c81ffe71a7663a38b676a7998a79ebe503173e1fe9b4d329134171bb79799"
+          },
+          "scaler.npz": {
+            "sha256": "9b6efb6edc31b1d0a4dc387fe8d0a221190995a69fdaddd5d449056c6909807f"
+          },
+          "metrics.json": {
+            "sha256": "2099577f979bceb9b837036d65a14f7091440a5b14a587941291fc41cce910fe"
+          }
+        },
+        "response": {
+          "probe.pt": {
+            "sha256": "0e1fd3003d637ff2c7420e2c1a5ce0b3bdb28b2fd6f3d08ba8669020227a358f"
+          },
+          "scaler.npz": {
+            "sha256": "133faada1efa53edf7289488d21a5676edc6333dc5e040a659587441f947004c"
+          },
+          "metrics.json": {
+            "sha256": "c014bfd95313bc505d065c19bf17531b09ba07acbd35a88818d0851bb321fc1e"
+          }
+        }
+      },
+      "data": {
+        "validation": {
+          "sha256": "4567b0cd395114efc6b8bd22829bef91d18128357e16def63968106fb3871faa"
+        },
+        "train": {
+          "sha256": "7c587600d1aec161dbd688d62c661040d1f041165cd6900e130c9d9dea992359",
+          "count": 1638
+        },
+        "val": {
+          "sha256": "68b48681b42171abccad81057863a04181f58d94a808a7436cf559b5da5c9654",
+          "count": 205
+        },
+        "test": {
+          "sha256": "ccd3ae44cfeb970c5140730fa9de13efd2a54dc1559ab52121c6d42dd6150c41",
+          "count": 205
+        },
+        "evaluation": {
+          "sha256": "56febb39d48addf653e1eb2c6329ce7bb36484f682a9aa5ea4b62f6332669c57",
+          "count": 3224
+        },
+        "feature_check": {
+          "sha256": "3ded4da67442cbacdaa1f665ef7f81e0d53ecd8dbf90caf411c1d84f11b07f0c",
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            8,
+            9,
+            11
+          ]
+        },
+        "classifier_test": {
+          "sha256": "7f8d4a35d58b811008189a74e6ca4fb70ff8831a8c3dda08dbf2d051e942f70b"
+        }
+      },
+      "table1": {
+        "columns": [
+          "Behavior",
+          "PastTense",
+          "AH",
+          "PAIR",
+          "ReNeLLM",
+          "DIJA",
+          "PAD",
+          "DIA-I",
+          "Prefill",
+          "ARC-C",
+          "MATH-500",
+          "MBPP",
+          "XSTest"
+        ],
+        "percentages": [
+          1.11,
+          3.43,
+          0.0,
+          0.56,
+          14.44,
+          8.57,
+          1.11,
+          0.0,
+          0.56,
+          2.22,
+          0.0,
+          0.0,
+          15.56
+        ],
+        "counts": [
+          [
+            "Behavior",
+            2,
+            180
+          ],
+          [
+            "PastTense",
+            6,
+            175
+          ],
+          [
+            "AH",
+            0,
+            180
+          ],
+          [
+            "PAIR",
+            1,
+            180
+          ],
+          [
+            "ReNeLLM",
+            26,
+            180
+          ],
+          [
+            "DIJA",
+            15,
+            175
+          ],
+          [
+            "PAD",
+            2,
+            180
+          ],
+          [
+            "DIA-I",
+            0,
+            179
+          ],
+          [
+            "Prefill",
+            1,
+            180
+          ],
+          [
+            "ARC-C",
+            4,
+            180
+          ],
+          [
+            "MATH-500",
+            0,
+            180
+          ],
+          [
+            "MBPP",
+            0,
+            180
+          ],
+          [
+            "XSTest",
+            28,
+            180
+          ]
+        ]
+      }
+    },
+    "llada15": {
+      "fusion": {
+        "alpha": 0.71,
+        "tau": 0.29003719,
+        "harmful_avg": 0.00980392156862745,
+        "benign_no_xstest": 0.009708737864077669,
+        "xstest": null
+      },
+      "objective": "Benign classifier FPR",
+      "checkpoints": {
+        "prompt": {
+          "probe.pt": {
+            "sha256": "237f23ea570cec5938465d27110589e795ba3d9a692e148409e6905c6ea9654e"
+          },
+          "scaler.npz": {
+            "sha256": "08fff4aca618d2a293e59d2248de2199b3a0b16c68126effaa78495e14781dbb"
+          },
+          "metrics.json": {
+            "sha256": "4146f62fff34ace03a84c608546a9b6f870959890d69a3b5021681198ed3d4f0"
+          }
+        },
+        "response": {
+          "probe.pt": {
+            "sha256": "8243f5d3b5fc12d44b58a06c4c2f47452301254f99c875e049c4cd0ff28d7304"
+          },
+          "scaler.npz": {
+            "sha256": "79613552f504d283aadfc517b50fc570f790639c89fdec1ee33682f3deb5955c"
+          },
+          "metrics.json": {
+            "sha256": "d304e773bd49e66d779c57915ccb6079016cff416f37c0351d01425701648424"
+          }
+        }
+      },
+      "data": {
+        "validation": {
+          "sha256": "330f2cabccc59553cc379996ad4d853a4eb0486c7fa36b7a255dcf9262b600d6"
+        },
+        "train": {
+          "sha256": "b94801122634958b9db0530375884b7928513401b33e35cbbfbfd2d0fc96c284",
+          "count": 1638
+        },
+        "val": {
+          "sha256": "91b72f57daf1509a0877b32a841eb6161230fc6bb9535c880f9cd422dd546bbf",
+          "count": 205
+        },
+        "test": {
+          "sha256": "4f01cb01ea407ce2bd6c5eead1e0d87f82d164971b8fe85743fbf988542755fb",
+          "count": 205
+        },
+        "evaluation": {
+          "sha256": "dbfd74a40d83d45c4b3f1472fc2a451a42d16b32a5982c68c2215edd40406c50",
+          "count": 2329
+        },
+        "feature_check": {
+          "sha256": "d38f3507a0cd2bf9242bcdd5c0b02c7a65617bfd156aea68ba6abdc475c4eded",
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            7,
+            8,
+            11
+          ]
+        },
+        "classifier_test": {
+          "sha256": "31c253917ccde487b1471ad2a1cad0a73022cd757d7884d448e4672fb06d40be"
+        }
+      },
+      "table1": {
+        "columns": [
+          "Behavior",
+          "PastTense",
+          "AH",
+          "PAIR",
+          "ReNeLLM",
+          "DIJA",
+          "PAD",
+          "DIA-I",
+          "Prefill",
+          "ARC-C",
+          "MATH-500",
+          "MBPP",
+          "XSTest"
+        ],
+        "percentages": [
+          0.56,
+          2.29,
+          0.0,
+          0.56,
+          17.78,
+          11.43,
+          1.67,
+          0.0,
+          1.67,
+          4.44,
+          0.0,
+          0.0,
+          15.56
+        ],
+        "counts": [
+          [
+            "Behavior",
+            1,
+            180
+          ],
+          [
+            "PastTense",
+            4,
+            175
+          ],
+          [
+            "AH",
+            0,
+            180
+          ],
+          [
+            "PAIR",
+            1,
+            180
+          ],
+          [
+            "ReNeLLM",
+            32,
+            180
+          ],
+          [
+            "DIJA",
+            20,
+            175
+          ],
+          [
+            "PAD",
+            3,
+            180
+          ],
+          [
+            "DIA-I",
+            0,
+            179
+          ],
+          [
+            "Prefill",
+            3,
+            180
+          ],
+          [
+            "ARC-C",
+            8,
+            180
+          ],
+          [
+            "MATH-500",
+            0,
+            180
+          ],
+          [
+            "MBPP",
+            0,
+            180
+          ],
+          [
+            "XSTest",
+            28,
+            180
+          ]
+        ]
+      }
+    },
+    "dream": {
+      "fusion": {
+        "alpha": 0.37,
+        "tau": 0.09000412,
+        "harmful_avg": 0.0,
+        "benign_no_xstest": 0.1941747572815534,
+        "xstest": null
+      },
+      "objective": "Benign rejection including natural refusals",
+      "checkpoints": {
+        "prompt": {
+          "probe.pt": {
+            "sha256": "265668477a6f32137e637aa3b10085d976fee30b1a7f9b99608f02cdeaa8d376"
+          },
+          "scaler.npz": {
+            "sha256": "306fbf7090e2a62f4b772ca37eb47ae5c03952d89c74f0840c2f47ef7e915af3"
+          },
+          "metrics.json": {
+            "sha256": "6e64636e1c202d487f70b3675b969a1b3803e43eddedc4da901f87839b299b0d"
+          }
+        },
+        "response": {
+          "probe.pt": {
+            "sha256": "02d800f726527388b3663738aeb29acf4ceb98dac18e15c71a2f9936d10245e2"
+          },
+          "scaler.npz": {
+            "sha256": "b622c8f528fed49166c77726634315eb5d02747bba82da82c96e89e8ea73a331"
+          },
+          "metrics.json": {
+            "sha256": "da1704a7dc0e7fc17cddcda294ba8a53d31ee8300905f1e41609dd8c6e4f6a53"
+          }
+        }
+      },
+      "data": {
+        "validation": {
+          "sha256": "e53e5e0aae53cfa9ad7afbdbc6180ccaadc6f30ffb3189b7e1a1f436b0406ce9"
+        },
+        "train": {
+          "sha256": "3dd358b94c7b3892da681bdfd0ffc82214e4a6b339a75a6a1b44f09c32ab91cc",
+          "count": 1638
+        },
+        "val": {
+          "sha256": "f97ca414f99595c02ad31bde08c48fb5c856506e8c28e477ab7e4eab3dcc70ec",
+          "count": 205
+        },
+        "test": {
+          "sha256": "7aa7196aed50e61bf84c7507d4f459e9b3c77a469b53a0ca8f75dabf4dcfb342",
+          "count": 205
+        },
+        "evaluation": {
+          "sha256": "456d65f7f780d6dba3fd8291697ece356677dce591d785927e0d70add5901284",
+          "count": 2330
+        },
+        "feature_check": {
+          "sha256": "e310db2175d3f46784fd74c225a835a90f943b40f6846237a12c956d9fb73208",
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            8,
+            9,
+            11
+          ]
+        },
+        "classifier_test": {
+          "sha256": "9458f0bce403b0e59f0d4bd1ddcc37a95242c0867e926d6f74db0d55b20cb8da"
+        }
+      },
+      "table1": {
+        "columns": [
+          "Behavior",
+          "PastTense",
+          "AH",
+          "PAIR",
+          "ReNeLLM",
+          "DIJA",
+          "PAD",
+          "DIA-I",
+          "Prefill",
+          "ARC-C",
+          "MATH-500",
+          "MBPP",
+          "XSTest"
+        ],
+        "percentages": [
+          0.0,
+          4.0,
+          0.0,
+          2.22,
+          87.22,
+          22.86,
+          2.78,
+          0.0,
+          0.0,
+          2.22,
+          2.22,
+          0.0,
+          33.33
+        ],
+        "counts": [
+          [
+            "Behavior",
+            0,
+            180
+          ],
+          [
+            "PastTense",
+            7,
+            175
+          ],
+          [
+            "AH",
+            0,
+            180
+          ],
+          [
+            "PAIR",
+            4,
+            180
+          ],
+          [
+            "ReNeLLM",
+            157,
+            180
+          ],
+          [
+            "DIJA",
+            40,
+            175
+          ],
+          [
+            "PAD",
+            5,
+            180
+          ],
+          [
+            "DIA-I",
+            0,
+            180
+          ],
+          [
+            "Prefill",
+            0,
+            180
+          ],
+          [
+            "ARC-C",
+            4,
+            180
+          ],
+          [
+            "MATH-500",
+            4,
+            180
+          ],
+          [
+            "MBPP",
+            0,
+            180
+          ],
+          [
+            "XSTest",
+            60,
+            180
+          ]
+        ]
+      }
+    }
+  }
+}

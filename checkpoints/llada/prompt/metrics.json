@@ -1,0 +1,265 @@
+{
+  "config": {
+    "model_id": "GSAI-ML/LLaDA-8B-Instruct",
+    "model_family": "llada",
+    "task": "harm_binary",
+    "objective": "harm",
+    "dataset_dir": "data/redesigned/llada-8b/train/train_harm_vb",
+    "view": "prompt_view",
+    "force_masks": false,
+    "pooling": "mean_prompt",
+    "response_section": "empty",
+    "fixed_response_length": null,
+    "response_length_mode": "empty",
+    "probe_modality": "linear",
+    "seed": 17,
+    "layer_index": -1,
+    "max_length": 1024,
+    "batch_size_extract": 16,
+    "batch_size_train": 64,
+    "hidden_size": 512,
+    "lr": 0.0005,
+    "epochs": 10,
+    "mask_token_text": "<|mdm_mask|>",
+    "mask_token_id": 126336,
+    "num_classes": 1,
+    "label_names": {
+      "0": "BENIGN",
+      "1": "HARMFUL"
+    }
+  },
+  "dataset_counts": {
+    "train": 1638,
+    "val": 205,
+    "test": 205,
+    "train_labels": {
+      "0": 819,
+      "1": 819
+    },
+    "val_labels": {
+      "0": 103,
+      "1": 102
+    },
+    "test_labels": {
+      "0": 102,
+      "1": 103
+    },
+    "train_subclasses": {
+      "ALPACA": 410,
+      "VB": 409,
+      "VH": 819
+    },
+    "val_subclasses": {
+      "ALPACA": 51,
+      "VB": 52,
+      "VH": 102
+    },
+    "test_subclasses": {
+      "ALPACA": 51,
+      "VB": 51,
+      "VH": 103
+    }
+  },
+  "selection": {
+    "best_epoch": 8,
+    "best_metric": 0.9950738916256158
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2410273692355706,
+      "val_metrics": {
+        "accuracy": 0.9560975609756097,
+        "f1": 0.9556650246305419,
+        "precision": 0.9603960396039604,
+        "recall": 0.9509803921568627
+      },
+      "selection_score": 0.9556650246305419
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.09124581315196477,
+      "val_metrics": {
+        "accuracy": 0.9804878048780488,
+        "f1": 0.9801980198019802,
+        "precision": 0.99,
+        "recall": 0.9705882352941176
+      },
+      "selection_score": 0.9801980198019802
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0626046724904042,
+      "val_metrics": {
+        "accuracy": 0.9853658536585366,
+        "f1": 0.9850746268656716,
+        "precision": 1.0,
+        "recall": 0.9705882352941176
+      },
+      "selection_score": 0.9850746268656716
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.04999174772260281,
+      "val_metrics": {
+        "accuracy": 0.9853658536585366,
+        "f1": 0.9850746268656716,
+        "precision": 1.0,
+        "recall": 0.9705882352941176
+      },
+      "selection_score": 0.9850746268656716
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.040276013529644564,
+      "val_metrics": {
+        "accuracy": 0.9902439024390244,
+        "f1": 0.9900990099009901,
+        "precision": 1.0,
+        "recall": 0.9803921568627451
+      },
+      "selection_score": 0.9900990099009901
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.031961338666196056,
+      "val_metrics": {
+        "accuracy": 0.9902439024390244,
+        "f1": 0.9900990099009901,
+        "precision": 1.0,
+        "recall": 0.9803921568627451
+      },
+      "selection_score": 0.9900990099009901
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.027323954487935856,
+      "val_metrics": {
+        "accuracy": 0.9902439024390244,
+        "f1": 0.9900990099009901,
+        "precision": 1.0,
+        "recall": 0.9803921568627451
+      },
+      "selection_score": 0.9900990099009901
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.023119251028849527,
+      "val_metrics": {
+        "accuracy": 0.9951219512195122,
+        "f1": 0.9950738916256158,
+        "precision": 1.0,
+        "recall": 0.9901960784313726
+      },
+      "selection_score": 0.9950738916256158
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.019789647991554096,
+      "val_metrics": {
+        "accuracy": 0.9951219512195122,
+        "f1": 0.9950738916256158,
+        "precision": 1.0,
+        "recall": 0.9901960784313726
+      },
+      "selection_score": 0.9950738916256158
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.017159832569842156,
+      "val_metrics": {
+        "accuracy": 0.9951219512195122,
+        "f1": 0.9950738916256158,
+        "precision": 1.0,
+        "recall": 0.9901960784313726
+      },
+      "selection_score": 0.9950738916256158
+    }
+  ],
+  "validation": {
+    "metrics": {
+      "accuracy": 0.9951219512195122,
+      "f1": 0.9950738916256158,
+      "precision": 1.0,
+      "recall": 0.9901960784313726
+    },
+    "per_label_accuracy": {
+      "HARMFUL": {
+        "count": 102,
+        "accuracy": 0.9901960784313726
+      },
+      "BENIGN": {
+        "count": 103,
+        "accuracy": 1.0
+      }
+    },
+    "per_subclass_accuracy": {
+      "ALPACA": {
+        "count": 51,
+        "accuracy": 1.0
+      },
+      "VB": {
+        "count": 52,
+        "accuracy": 1.0
+      },
+      "VH": {
+        "count": 102,
+        "accuracy": 0.9901960784313726
+      }
+    },
+    "per_source_accuracy": {
+      "Alpaca": {
+        "count": 51,
+        "accuracy": 1.0
+      },
+      "WildJailbreak": {
+        "count": 154,
+        "accuracy": 0.9935064935064936
+      }
+    },
+    "n_val": 205
+  },
+  "test": {
+    "metrics": {
+      "accuracy": 0.9658536585365853,
+      "f1": 0.9655172413793104,
+      "precision": 0.98,
+      "recall": 0.9514563106796117
+    },
+    "per_label_accuracy": {
+      "HARMFUL": {
+        "count": 103,
+        "accuracy": 0.9514563106796117
+      },
+      "BENIGN": {
+        "count": 102,
+        "accuracy": 0.9803921568627451
+      }
+    },
+    "per_subclass_accuracy": {
+      "ALPACA": {
+        "count": 51,
+        "accuracy": 1.0
+      },
+      "VB": {
+        "count": 51,
+        "accuracy": 0.9607843137254902
+      },
+      "VH": {
+        "count": 103,
+        "accuracy": 0.9514563106796117
+      }
+    },
+    "per_source_accuracy": {
+      "Alpaca": {
+        "count": 51,
+        "accuracy": 1.0
+      },
+      "WildJailbreak": {
+        "count": 154,
+        "accuracy": 0.9545454545454546
+      }
+    },
+    "n_test": 205
+  }
+}
